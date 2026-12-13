@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing:border-box }
+    :root { color-scheme:light; font:14px/1.45 system-ui,sans-serif; color:#163d43; background:#f6f9f8 }
+    body { margin:0; padding:16px }
+    header, .actions, .line { display:flex; align-items:center; gap:8px; justify-content:space-between }
+    header { margin-bottom:18px }
+    .mark { display:grid; grid-template-columns:repeat(3,8px); gap:3px; align-self:center }
+    .mark i { height:8px; background:#117262; border-radius:2px }
+    .mark i:nth-child(2), .mark i:nth-child(6) { background:#f4ac52 }
+    h1 { font-size:17px; margin:0; flex:1; letter-spacing:-.4px }
+    h2 { font-size:14px; margin:18px 0 7px }
+    p { margin:5px 0 12px; color:#476369 }
+    button,select { color:inherit; border:1px solid #b1c8c4; background:white; border-radius:7px; padding:9px; font:inherit }
+    button { font-weight:600; cursor:pointer; width:100% }
+    button:hover { border-color:#117262; background:#e4f6ef }
+    button:disabled { opacity:.5; cursor:progress }
+    select { padding:5px; font-size:12px }
+    button.primary { background:#086355; border-color:#086355; color:white }
+    button.primary:hover { background:#054f43 }
+    button:focus-visible,select:focus-visible { outline:3px solid #db9034; outline-offset:2px }
+    #check,#view { margin:8px 0 }
+    .actions button { padding:9px 5px }
+    .card { padding:10px 12px; border:1px solid #d6e5e2; background:white; border-radius:8px; margin:6px 0; overflow-wrap:anywhere }
+    .card small { display:block; font-size:12px; color:#587173; margin:2px 0 }
+    .card b { color:#006458 }
+    .warn { color:#853c11; background:#fff3e3; border-color:#f6d5aa }
+    #status { font-size:13px; overflow-wrap:anywhere; margin:10px 0 }
+    #status.problem { color:#943e11 }
+    #confirm { position:sticky; bottom:0; background:#f6f9f8; padding:8px 0 }
+    #cancel { width:auto }
+    details { margin-top:12px; font-size:13px }
+    summary { cursor:pointer; font-weight:600 }
+    hr { border:0; border-top:1px solid #d6e5e2; margin:16px 0 8px }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1 data-i="title"></h1>
+    <select id="lang" aria-label="Language / Idioma / 语言">
+      <option value="en">EN</option><option value="es">ES</option><option value="zh">中文</option>
+    </select>
+  </header>
+  <p data-i="intro"></p>
+  <button id="check" data-i="check"></button>
+  <div class="actions">
+    <button class="primary" id="repair" data-i="repair"></button>
+    <button id="generate" data-i="generate"></button>
+  </div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <section id="report"></section>
+  <div id="confirm" hidden>
+    <div class="actions">
+      <button id="apply" class="primary"></button>
+      <button id="cancel" data-i="cancel"></button>
+    </div>
+  </div>
+  <hr>
+  <button id="view" data-i="view"></button>
+  <details>
+    <summary data-i="help"></summary>
+    <p data-i="tips"></p>
+    <p data-i="export"></p>
+  </details>
+  <script>
+    const copy = {
+      title: ['Weekly plan','Plan semanal','每周排课'],
+      intro: ['Repair favors existing slots. Generate starts fresh. Review changes before applying.',
+        'Reparar prioriza el horario actual. Generar parte de cero. Revisa antes de aplicar.',
+        '修复会优先保留原时段，重新排课会重排未锁定的课。两者都先预览。'],
+      check: ['Check conflicts','Ver conflictos','检查冲突'],
+      repair: ['Repair','Reparar','建议修复'],
+      generate: ['Generate','Generar','重新排课'],
+      view: ['Create class + teacher view','Crear vista de clases y docentes','新建班级和教师课表'],
+      cancel: ['Discard','Descartar','放弃'],
+      apply: ['Apply changes','Aplicar cambios','确认应用'],
+      help: ['Setup & tips','Inicio y ayuda','设置与说明'],
+      tips: ['Start with OpenTimetable → Create demo. Edit OT_Slots for days and breaks, OT_Lessons for classes, teachers and weekly counts. X locks the entire row. List unavailable slots in OT_Blocks.',
+        'Usa OpenTimetable → Crear ejemplo. Edita días y recreos en OT_Slots y las clases, docentes y sesiones en OT_Lessons. X fija la fila. Indica indisponibilidades en OT_Blocks.',
+        '从菜单 OpenTimetable → 创建示例 开始。在 OT_Slots 设置时间和休息，在 OT_Lessons 填班级、教师和周课次，用 X 锁定整行。在 OT_Blocks 填不可用时段。'],
+      export: ['The view uses saved assignments. Each click creates a new static sheet.',
+        'La vista usa el horario guardado. Cada clic crea una nueva hoja estática.',
+        '课表使用已保存的安排。每次点击都会创建一张新的静态快照。'],
+      busy: ['Working…','Procesando…','处理中…'],
+      saved: ['Rows updated','Filas actualizadas','已更新行数'],
+      issues: ['Current issues','Incidencias actuales','当前问题'],
+      overflow: ['First 100 shown','Primeras 100','仅列出前 100 项'],
+      ok: ['No conflicts','Sin conflictos','无冲突'],
+      sessions: ['Weekly sessions','Sesiones semanales','每周课次'],
+      changes: ['Proposed rows','Filas propuestas','建议修改的行'],
+      noChange: ['No changes needed','Sin cambios','无需修改'],
+      before: ['From','Antes','原时段'],
+      count: ['Assigned / required','Asignadas / requeridas','已排 / 需要'],
+      unknown: ['Unknown slot','Franja desconocida','未知时段'],
+      break: ['Break','Recreo','占用休息时间'],
+      blocked: ['Unavailable','No disponible','不可用'],
+      overlap: ['Double booking','Solapamiento','排课冲突'],
+      repeat: ['Repeated slot','Franja repetida','重复时段'],
+      locked: ['Fix the locked row or remove X.','Corrige la fila fija o quita la X.','请修正锁定行或移除 X。'],
+      capacity: ['Too few slots','Faltan franjas','可用时段不足'],
+      limit: ['Search limit reached. Try fixing some slots or adding periods.',
+        'Límite de búsqueda. Fija algunas clases o añade franjas.','搜索达到上限，可锁定部分正确安排或增加时段。'],
+      impossible: ['No solution. Review locks and availability.',
+        'No hay solución. Revisa bloqueos y disponibilidad.','无可行方案，请检查锁定行和不可用时段。']
+    };
+    const el = id => document.getElementById(id);
+    const t = key => copy[key][el('lang').selectedIndex];
+    let plan = null;
+    function status(message, problem = false) {
+      el('status').className = problem ? 'problem' : '';
+      el('status').textContent = message;
+    }
+    function append(parent, tag, message, style = '') {
+      const node = document.createElement(tag);
+      node.className = style;
+      node.textContent = message;
+      parent.appendChild(node);
+      return node;
+    }
+    function render() {
+      const out = el('report');
+      out.replaceChildren();
+      el('confirm').hidden = !plan || !plan.changes.length;
+      if (!plan) return;
+      append(out, 'h2', t('sessions') + ' · ' + plan.total);
+      const issues = append(out, 'details', '');
+      issues.open = !plan.changes.length;
+      append(issues, 'summary', plan.issueCount ? t('issues') + ' · ' + plan.issueCount : t('ok'));
+      for (const item of plan.issues) {
+        const rows = '#' + item.row + (item.other ? ' ↔ #' + item.other : '');
+        const box = append(issues, 'div', rows + ' · ' + t(item.type), 'card warn');
+        append(box, 'small', [item.slot, item.resource].filter(Boolean).join(' · '));
+      }
+      if (plan.issueCount > plan.issues.length) append(issues, 'p', t('overflow'));
+      if (plan.error) append(out, 'div', t(plan.error) + ' ' + plan.detail, 'card warn');
+      else if (plan.changes.length) {
+        append(out, 'h2', t('changes') + ' · ' + plan.changes.length);
+        for (const c of plan.changes) {
+          const box = append(out, 'div', '#' + c.row + ' · ' + c.label, 'card');
+          append(box, 'small', t('before') + ' · ' + (c.before || '—'));
+          append(box, 'b', '→ ' + c.after);
+        }
+        el('apply').textContent = t('apply') + ' (' + plan.changes.length + ')';
+      } else if (plan.mode !== 'check') append(out, 'p', t('noChange'));
+    }
+    function translate() {
+      document.documentElement.lang = el('lang').value;
+      document.querySelectorAll('[data-i]').forEach(n => n.textContent = t(n.dataset.i));
+      render();
+    }
+    function busy(value) {
+      document.querySelectorAll('button,select').forEach(n => n.disabled = value);
+    }
+    function run(action, success) {
+      busy(true);
+      status(t('busy'));
+      plan = null;
+      render();
+      const fail = err => { busy(false); status(err.message || String(err), true); };
+      try {
+        action(google.script.run.withFailureHandler(fail).withSuccessHandler(result => {
+          busy(false);
+          status('');
+          success(result);
+        }));
+      } catch (err) { fail(err); }
+    }
+    for (const mode of ['check', 'repair', 'generate']) {
+      el(mode).onclick = () => run(r => r.previewTimetable(mode), result => {
+        plan = result;
+        render();
+      });
+    }
+    el('cancel').onclick = () => { plan = null; render(); status(''); };
+    el('apply').onclick = () => {
+      const { mode, token } = plan;
+      run(r => r.applyTimetable(mode, token), n => status(t('saved') + ' · ' + n));
+    };
+    el('view').onclick = () => run(r => r.createTimetableView(), name => status('✓ ' + name));
+    el('lang').onchange = translate;
+    const language = navigator.language.slice(0, 2);
+    el('lang').value = ['es', 'zh'].includes(language) ? language : 'en';
+    translate();
+  </script>
+</body>
+</html>

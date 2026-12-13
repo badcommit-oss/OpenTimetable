@@ -1,0 +1,6 @@
+{
+  "name": "opentimetable-sheets",
+  "private": true,
+  "scripts": { "test": "node test/run.cjs" },
+  "engines": { "node": ">=20" }
+}

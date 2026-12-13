@@ -1,0 +1,14 @@
+.clasp*.json
+.env*
+*.pem
+*credentials*.json
+*secret*.json
+node_modules/
+coverage/
+*.csv
+*.xlsx
+*.ods
+*.zip
+Recovery*/
+.DS_Store
+/demo.html
