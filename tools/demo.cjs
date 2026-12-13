@@ -97,7 +97,7 @@ function demo() {
   } } } };
 }
 
-process.stdout.write(head.replace('</head>', `
+const page = head.replace('</head>', `
   <title>OpenTimetable · 离线演示</title>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <style>
@@ -145,4 +145,7 @@ process.stdout.write(head.replace('</head>', `
     el('lang').value = 'zh';
     translate();
   </script>
-</body></html>\n`);
+</body></html>\n`;
+
+if (require.main === module) process.stdout.write(page);
+module.exports = page;

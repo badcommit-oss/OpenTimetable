@@ -7,8 +7,13 @@ node_modules/
 coverage/
 *.csv
 *.xlsx
-*.ods
 *.zip
 Recovery*/
 .DS_Store
 /demo.html
+/_site/
+*.bundle
+*.ods
+*.xls
+*.xlsm
+*.tsv
