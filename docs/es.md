@@ -1,6 +1,6 @@
 # OpenTimetable en Google Sheets
 
-Versión privada e independiente con datos ficticios. El repositorio excluye los archivos históricos del centro.
+Implementación independiente bajo [licencia MIT](../LICENSE) con datos ficticios. El repositorio excluye los archivos históricos del centro.
 
 ## Instalación
 

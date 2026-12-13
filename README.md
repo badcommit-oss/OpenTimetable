@@ -4,7 +4,7 @@ Plan weekly classes in Google Sheets. Check teacher and class conflicts, preview
 
 [中文安装与使用](docs/zh-CN.md) · [Guía en español](docs/es.md) · [Source and release status](PROVENANCE.md)
 
-**Private development version.** This is an independent implementation using synthetic examples. Historical school scripts and workbooks are excluded. Public licensing is pending review.
+Independent implementation · [MIT License](LICENSE) · Synthetic examples only.
 
 ## First run in Google Sheets
 

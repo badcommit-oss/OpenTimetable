@@ -1,14 +1,7 @@
-# Source and release status
+# Source and licensing
 
-Historical conversations from May 2025 contain timetable code fragments, including user-pasted scripts and assistant proposals. They establish that design work occurred. They do not establish which version was deployed, rights to redistribute it, or adoption.
+OpenTimetable for Google Sheets is an independent implementation of a weekly scheduling workflow. A May 2025 prototype explored the problem. It is separate from this codebase. This repository does not distribute that prototype, chat transcripts, original school workbooks or any school records. The Git history here begins with the new implementation.
 
-This repository contains **new code only**. The implementation uses generic requirements, a new tab schema, a deterministic scheduling engine, synthetic fixtures, a sidebar and tests. No historical code, names, original data, chat exports, personal links, workbook identifiers, screenshots or credentials are part of this source tree. No historical commit dates are claimed.
+The new engine, Sheets adapter, sidebar, synthetic examples, tests and documentation are offered under the [MIT License](LICENSE). No external solver, library or font is bundled. Development included assistance from OpenAI Codex. The project is independently maintained and is unaffiliated with Google or the Open Timetable Format project.
 
-Keep historical material separate from this repository, including branches, issues, attachments and test fixtures. The runtime has no outbound requests or telemetry. Its manifest requests access to the current spreadsheet and its editor UI.
-
-## Before a public release
-
-- Confirm ownership of the new code and review contributions and dependencies. Keep historical artifacts excluded unless separately cleared.
-- Inspect the entire Git history, generated examples and documentation for personal data and secrets.
-- Validate the bound script in a fresh Google Sheet with synthetic data. Record the test environment and any limitations.
-- Choose and add a license with the owner's approval before making the repository public. No open-source license has been granted here.
+The runtime requests access to the current spreadsheet and its editor UI. It has no telemetry or outbound service calls. Keep issue reports and examples synthetic. Never include a real roster, a spreadsheet link, credentials or a screenshot of a personal account.
