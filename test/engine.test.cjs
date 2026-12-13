@@ -142,3 +142,23 @@ test('large sparse schedule with 800 sessions completes without recursion', () =
   const raw = input(Array.from({length: 400}, (_, i) => unit('A' + i, 'P' + i, '', '', 2)));
   assert.equal(p.solve(p.parse(raw),'generate',0).courses.length, 400);
 });
+
+test('rejects unreasonable slot lists before building a large issue report', () => {
+  for (const raw of [','.repeat(4095), 'A'.repeat(25)]) {
+    assert.throws(() => p.preview(input([unit('A','P',raw)]), 'check'), /too many slots/);
+  }
+});
+
+test('retry budget stays bounded even for tightly constrained schools', () => {
+  const data = require('./school.cjs')(24, 10, true);
+  assert.equal(p.solve(p.parse(data), 'generate', 10).error, 'limit');
+});
+
+test('conflicts involving locked courses, breaks and availability remain blocking', () => {
+  const raw = demoData_();
+  raw.courses[0][4] = 'MB, T1';
+  assert.equal(p.preview(raw, 'repair').error, 'locked');
+  raw.courses[0][4] = 'M1, T1';
+  raw.blocks.push(['TEACHER', 'T01', 'T1']);
+  assert.equal(p.preview(raw, 'generate').error, 'locked');
+});

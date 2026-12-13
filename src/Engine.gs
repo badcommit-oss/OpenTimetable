@@ -59,8 +59,11 @@ const Planner = (() => {
         at + ' · weekly count must be a positive integer ≤ ' + limits.sessions);
       check(!lock || lock === 'X', at + ' · use X or leave Lock blank');
       check(raw.length <= 4096 && !/^[=+'@-]/.test(raw), at + ' · invalid slot list');
+      const slots = split(raw);
+      check(slots.length <= limits.periods && slots.every(s => s.length <= 24),
+        at + ' · too many slots or oversized ID');
       const course = { row, group, subject, teacher, count: Number(count),
-        slots: split(raw), locked: lock === 'X' };
+        slots, locked: lock === 'X' };
       course.keys = resources(course);
       course.keys.forEach(k => {
         demand.set(k, (demand.get(k) || 0) + course.count);
@@ -178,11 +181,15 @@ const Planner = (() => {
       for (const w of work) {
         const remaining = w.c.count - w.chosen.length;
         if (!remaining) continue;
-        budget -= model.open.length;
-        if (budget < 0) { stopped = true; return false; }
         const last = w.chosen.length ? order(w, w.chosen[w.chosen.length - 1]) : -1;
-        const free = model.open.filter(p => !w.classBusy.has(p.id) &&
-          !w.teacherBusy.has(p.id) && order(w, p) > last);
+        const free = [];
+        for (const p of model.open) {
+          if (--budget < 0) { stopped = true; return false; }
+          if (w.classBusy.has(p.id) || w.teacherBusy.has(p.id) || order(w, p) <= last) continue;
+          free.push(p);
+          // Once a row cannot beat our candidate, further slots cannot affect the choice.
+          if (free.length - remaining >= slack) break;
+        }
         if (free.length < remaining) return false;
         if (free.length - remaining < slack) {
           target = w;
@@ -215,7 +222,17 @@ const Planner = (() => {
         }
         w.chosen = [];
       }
-      if (!search()) return { error: stopped ? 'limit' : 'impossible', detail: '' };
+      const allowance = budget;
+      if (!search()) {
+        if (!stopped) return { error: 'impossible', detail: '' };
+        // A tight timetable can strand the first traversal in an unproductive subtree.
+        // Retry once with a different tie-breaker, still honoring the tightest row first.
+        stopped = false;
+        budget = allowance;
+        work.sort((a, b) => b.teacherBusy.size - a.teacherBusy.size ||
+          (a.c.subject < b.c.subject ? 1 : a.c.subject > b.c.subject ? -1 : 0));
+        if (!search()) return { error: stopped ? 'limit' : 'impossible', detail: '' };
+      }
     }
     const assignments = new Map(work.map(w => [w.c.row, w.chosen.map(p => p.id)]));
     const courses = model.courses.map(c => {
