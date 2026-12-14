@@ -1,18 +1,24 @@
-# OpenTimetable
+# OpenTimetable for Google Sheets
 
 Plan weekly classes in Google Sheets. Check teacher and class conflicts, preview a repair or generate a new schedule, then save an aligned class and teacher view. The sidebar supports English, Spanish and Chinese.
 
-[中文安装与使用](docs/zh-CN.md) · [Guía en español](docs/es.md) · [Source and release status](PROVENANCE.md)
+[简体中文](docs/zh-CN.md) · [Español](docs/es.md) · [Try the offline demo](#run-locally) · [Changes](CHANGELOG.md)
 
-Independent implementation · [MIT License](LICENSE) · Synthetic examples only.
+[Independent implementation](PROVENANCE.md) · [MIT License](LICENSE) · Synthetic examples only.
+
+![A corrected week in Google Sheets. Classes A and B share the same break rows as teachers T01 to T03.](docs/timetable.jpg)
+
+In the example, two classes need the same teacher on Monday morning. Repair moves one class while keeping the locked lesson in place. [See the four proposed changes in Google Sheets](docs/repair.jpg).
 
 ## First run in Google Sheets
 
-1. Open a **new blank spreadsheet** on desktop. Choose **Extensions → Apps Script** to create a [bound script](https://developers.google.com/apps-script/guides/bound). Use a new project so existing scripts and triggers stay untouched.
+1. Sign in to one Google account in a desktop browser. Open a **new blank spreadsheet**. Choose **Extensions → Apps Script** to create a [bound script](https://developers.google.com/apps-script/guides/bound). Use a new project so existing scripts and triggers stay untouched.
 2. Copy the contents of [Engine.gs](src/Engine.gs) and [Sheets.gs](src/Sheets.gs) into two script files named `Engine` and `Sheets`. You can rename the empty default file. Add an **HTML** file named `sidebar` and replace its contents with [sidebar.html](src/sidebar.html). Keep the lowercase name.
 3. In Project Settings, enable showing [appsscript.json](https://developers.google.com/apps-script/concepts/manifests) in the editor. Replace that manifest with [the supplied file](src/appsscript.json). Save and reload the spreadsheet. No web deployment, API key, installable trigger, or package installation is needed.
-4. Choose **OpenTimetable → Create demo**. Review the requested access to the current spreadsheet and its [sidebar UI](https://developers.google.com/apps-script/reference/base/ui#showsidebaruserinterface). If any of the three input tabs already exists, setup stops. Use **Planner** to reopen an existing setup.
+4. From the spreadsheet, choose **OpenTimetable → Create demo**. Review the requested access to the current spreadsheet and its [editor UI](https://developers.google.com/apps-script/reference/base/ui#showsidebaruserinterface). Only authorize your own reviewed script. Stop if the project or permissions differ. If any of the three input tabs already exists, setup stops. Use **Planner** to reopen an existing setup.
 5. Click **Check conflicts**. The synthetic week has **12 sessions and 5 issues**. Preview **Repair**, review the four changed rows and select **Apply changes**. Check again for zero conflicts. **Create class + teacher view** creates a new static tab. Look for three 11:30–12:00 breaks and two perspectives on each session.
+
+**If the sidebar reports access denied**, use **OpenTimetable → Check**, **Repair**, **Generate** or **New view** directly in Sheets. In a repair or generation dialog, review up to six rows per page. Only **Yes** on the last page applies the batch. Cancel or close any page to leave the schedule unchanged. Google [does not support multiple simultaneous sign-ins for Apps Script](https://developers.google.com/apps-script/guides/support/troubleshooting). Try a browser profile signed into just the spreadsheet owner account. If the menu is missing, save all four files, check that the project belongs to this spreadsheet and reload the sheet.
 
 ## Configure a week
 
@@ -39,7 +45,7 @@ Each view uses the saved schedule and gets a new name such as `OT_View_1`. Colum
 
 ## Search and limits
 
-A deterministic greedy pass spreads sessions across days and favors lightly loaded slots. If it gets stuck, bounded backtracking tries the most constrained remaining row first. An independent check validates counts, class and teacher occupancy, availability and breaks before proposing any changes. There is no guarantee of optimal spacing or fewest moves.
+A deterministic greedy pass spreads sessions across days and favors lightly loaded slots. If it gets stuck, bounded backtracking tries the most constrained remaining row first. If that search hits its budget, a second ordering breaks ties differently. A separate check validates counts, class and teacher occupancy, availability and breaks before proposing any changes. There is no guarantee of optimal spacing or fewest moves.
 
 - Limits per input tab, excluding headers, are 140 periods, 400 course rows and 3,000 block rows, including gaps. Maximum total demand is 800 sessions. The report displays the first 100 issues.
 - **Too few slots** indicates excess demand for one resource. **No solution** indicates an exhausted search. **Search limit** is inconclusive. Add periods, reduce constraints or fix some valid rows to simplify the problem. No partial plan is saved.
@@ -54,6 +60,6 @@ npm test
 node tools/demo.cjs > demo.html
 ```
 
-Open the generated file in a browser. The Chinese demo shell uses the production sidebar, engine and view builder with in-memory sample data. Reload to reset. No Google connection or persistent storage is used.
+Open the generated file in a browser. Choose EN, ES or 中文. Try **Repair → Apply changes (4) → Create class + teacher view**. Select **Reset** to try **Generate** from the original week. The demo uses the production sidebar, engine and view builder with a simulated spreadsheet. Its sample inputs are fixed. Changes disappear on reload. No Google connection or persistent storage is used.
 
-Tests execute the actual Apps Script sources in Node, compare small instances with exhaustive enumeration and exercise the sidebar and spreadsheet adapter against simulated services. They cannot verify Google authorization, UI integration or service quotas. Use the first-run steps for a live check, then change a block after preview and confirm that applying the old plan is rejected.
+See the [verification record](docs/verification.md) for the automated cases, real Google Sheets checks and remaining limitations. [Contributions](CONTRIBUTING.md) and [private security reports](SECURITY.md) are welcome. Use fictional examples in all reports.
