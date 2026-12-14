@@ -69,7 +69,11 @@ function simulate() {
       getActiveSpreadsheet: () => book,
       flush() { if (!locked) throw new Error('Flush outside lock'); },
       getUi: () => ({
+        ButtonSet: { YES_NO: "YES_NO", OK: "OK", OK_CANCEL: "OK_CANCEL" },
+        Button: { OK: "OK", YES: "YES" },
+        alert: (...args) => ui.answer(...args),
         createMenu: () => ({
+          addSeparator() { return this; },
           addItem(_, fn) { ui.menus.push(fn); return this; }, addToUi() {}
         }),
         showSidebar: html => ui.sidebars.push(html)

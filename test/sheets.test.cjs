@@ -5,7 +5,7 @@ const { simulate, plain, source } = require('./runtime.cjs');
 function setup() {
   const env = simulate();
   env.ctx.onOpen();
-  env.ctx.createDemo();
+  env.ctx.createDemoAndOpen();
   env.writes.length = 0;
   return { ...env, lessons: env.tabs.get('OT_Lessons'), slots: env.tabs.get('OT_Slots') };
 }
@@ -28,7 +28,7 @@ test('demo does not overwrite existing sheets, including partial installations',
 
 test('menu opens the included sidebar and uses narrow scopes', () => {
   const { ui, book, lessons } = setup();
-  assert.deepEqual(ui.menus, ['openPlanner','createDemo']);
+  assert.deepEqual(ui.menus, ['openPlanner','createDemoAndOpen','menuCheck','menuRepair','menuGenerate','createTimetableView']);
   assert.equal(ui.sidebars[0].html, source('sidebar.html'));
   assert.equal(book.active, lessons);
   const config = JSON.parse(source('appsscript.json'));
@@ -129,4 +129,50 @@ test('views expand past the default width', () => {
   const view = e.tabs.get(e.ctx.createTimetableView());
   assert.equal(view.width, 31);
   assert.equal(view.values[1][30], 'Math · Class13');
+});
+
+test('demo creation can run without an editor UI', () => {
+  const { ctx, tabs } = simulate();
+  ctx.SpreadsheetApp.getUi = () => { throw new Error('No UI'); };
+  ctx.createDemo();
+  assert.equal(tabs.size, 3);
+});
+
+test('native menu check, cancel and apply use the same validated plan without a sidebar', () => {
+  const { ui, ctx, writes, isLocked } = setup();
+  const messages = [];
+  let decision = 'NO';
+  ui.answer = (...args) => {
+    assert.equal(isLocked(), false);
+    messages.push(args);
+    return decision;
+  };
+  ctx.menuCheck();
+  assert.match(messages[0][1], /TEACHER T01/);
+  ctx.menuRepair();
+  assert.equal(messages[1][2], 'YES_NO');
+  assert.match(messages[1][1], /M1, W2 →/);
+  assert.equal(writes.length, 0);
+  decision = 'YES';
+  ctx.menuRepair();
+  assert.equal(writes.length, 1);
+  assert.equal(ctx.previewTimetable('check').issueCount, 0);
+  ui.answer = () => 'CLOSE';
+  ctx.menuGenerate();
+  assert.equal(writes.length, 1);
+});
+
+test('native menu pages changes and checks for edits during confirmation', () => {
+  const { ctx, ui, lessons, writes } = setup();
+  lessons.values.push(['C','Art','T04','1','',''],['D','Demo','T05','1','','']);
+  const pages = [];
+  ui.answer = (_, text, buttons) => {
+    pages.push(buttons);
+    if (buttons === 'OK_CANCEL') return 'OK';
+    lessons.values[2][1] = 'Changed during preview';
+    return 'YES';
+  };
+  assert.throws(() => ctx.menuGenerate(), /expired/);
+  assert.deepEqual(pages, ['OK_CANCEL','YES_NO']);
+  assert.equal(writes.length, 0);
 });

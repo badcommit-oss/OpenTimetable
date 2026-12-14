@@ -87,6 +87,9 @@
         'La vista usa el horario guardado. Cada clic crea una nueva hoja estática.',
         '课表使用已保存的安排。每次点击都会创建一张新的静态快照。'],
       busy: ['Working…','Procesando…','处理中…'],
+      denied: ['Access denied. Try Check, Repair or Generate in the OpenTimetable menu, or open the sheet in a browser signed into just the owner account.',
+        'Acceso denegado. Usa Revisar, Reparar o Generar en el menú OpenTimetable o abre la hoja con una sola cuenta.',
+        '访问被拒绝。请用 OpenTimetable 菜单中的「检查」「修复」「重排」，或在仅登录表格所属账号的浏览器中打开。'],
       saved: ['Rows updated','Filas actualizadas','已更新行数'],
       issues: ['Current issues','Incidencias actuales','当前问题'],
       overflow: ['First 100 shown','Primeras 100','仅列出前 100 项'],
@@ -161,7 +164,11 @@
       status(t('busy'));
       plan = null;
       render();
-      const fail = err => { busy(false); status(err.message || String(err), true); };
+      const fail = err => {
+        busy(false);
+        const message = err.message || String(err);
+        status(message.includes('PERMISSION_DENIED') ? t('denied') : message, true);
+      };
       try {
         action(google.script.run.withFailureHandler(fail).withSuccessHandler(result => {
           busy(false);

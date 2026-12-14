@@ -9,8 +9,52 @@ const OT_TABLES = {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('OpenTimetable')
     .addItem('Planner · Planificador · 排课', 'openPlanner')
-    .addItem('Create demo · Crear ejemplo · 创建示例', 'createDemo')
+    .addItem('Create demo · Crear ejemplo · 创建示例', 'createDemoAndOpen')
+    .addSeparator()
+    .addItem('Check · Revisar · 检查', 'menuCheck')
+    .addItem('Repair · Reparar · 修复', 'menuRepair')
+    .addItem('Generate · Generar · 重排', 'menuGenerate')
+    .addItem('New view · Crear vista · 新建课表', 'createTimetableView')
     .addToUi();
+}
+
+// Keep UI calls inside menu actions. A bound script can also run without an open UI.
+function createDemoAndOpen() {
+  createDemo();
+  openPlanner();
+}
+
+// Native dialogs also work when the Sheets sidebar cannot reach google.script.run.
+function menuCheck() { nativePlan_('check'); }
+function menuRepair() { nativePlan_('repair'); }
+function menuGenerate() { nativePlan_('generate'); }
+
+function nativePlan_(mode) {
+  const ui = SpreadsheetApp.getUi();
+  const plan = previewTimetable(mode);
+  const heading = 'OpenTimetable · ' + mode + ' · ' + plan.total;
+  const summary = 'Issues / Incidencias / 问题 · ' + plan.issueCount;
+  if (!plan.changes.length) {
+    const report = plan.issues.map(i => [
+      '#' + i.row, i.other && '↔ #' + i.other, i.type, i.slot, i.resource
+    ].filter(Boolean).join(' '));
+    if (plan.issueCount > plan.issues.length) report.push('…');
+    ui.alert(heading, [summary, plan.error, plan.detail, ...report].filter(Boolean).join('\n'), ui.ButtonSet.OK);
+    return;
+  }
+  // Dialogs suspend server execution. Hold no locks and revalidate the preview on apply.
+  const rows = plan.changes.map(c => '#' + c.row + ' ' + c.label + '\n' +
+    (c.before || '—') + ' → ' + c.after);
+  for (let i = 0; i < rows.length; i += 6) {
+    const final = i + 6 >= rows.length;
+    const prompt = final ? 'Apply all? / ¿Aplicar todo? / 确认全部应用？' : 'Next / Siguiente / 下一页';
+    const title = heading + ' · ' + (i + 1) + '–' + Math.min(i + 6, rows.length) + '/' + rows.length;
+    const body = [summary, ...rows.slice(i, i + 6), prompt].join('\n\n');
+    const answer = ui.alert(title, body, final ? ui.ButtonSet.YES_NO : ui.ButtonSet.OK_CANCEL);
+    if (answer !== (final ? ui.Button.YES : ui.Button.OK)) return;
+  }
+  const count = applyTimetable(mode, plan.token);
+  ui.alert('Updated / Actualizadas / 已更新 · ' + count);
 }
 
 function openPlanner() {
@@ -86,7 +130,6 @@ function createDemo() {
     }
     ss.setActiveSheet(ss.getSheetByName('OT_Lessons'));
   });
-  openPlanner();
 }
 
 // Dates must not cross the client boundary. Convert Sheets times in the workbook time zone.
