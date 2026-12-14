@@ -1,6 +1,6 @@
 # Verification for the 0.1.0 candidate
 
-Checks performed on 13–14 December 2026 used fictional data throughout. No school deployment or external user study is implied.
+Checks performed on 13–14 December 2026 used fictional data throughout.
 
 ## Google Sheets and Apps Script
 
@@ -13,7 +13,9 @@ One private spreadsheet, one bound Apps Script project and the two permissions i
 | Generate and apply from the repaired week | 12 sessions, zero issues. The locked row, original slot values, lesson number formats and background colors were preserved. |
 | Build a snapshot | Three 11:30–12:00 break rows, 24 occupied cells across both perspectives and a matching subject color in the sampled cell. |
 | Repeat using the native spreadsheet menu on the original example | Declining the [repair dialog](repair.jpg) left five issues. Accepting a new preview updated four rows. Check returned zero issues. New view created a [second snapshot](timetable.jpg). |
-| Open the sidebar | The panel opened. Server calls returned `PERMISSION_DENIED` in a browser with multiple accounts signed in. The precise cause is unconfirmed. Single-account sidebar operation still needs a live check. |
+| Open the sidebar with several Google accounts signed in | The panel opened. Server calls returned `PERMISSION_DENIED`. The precise cause is unconfirmed. |
+| Recheck the sidebar in a separate browser signed into the owner account only | The sidebar found five issues across 12 sessions. Discarding the four-row repair preview preserved all five issues. Applying a fresh preview updated four rows and cleared the issues. **Generate** updated four rows. A new check returned 12 sessions and zero issues. |
+| Verify the view created from the single-account sidebar | The new sheet contained 24 class and teacher entries and three break rows at 11:30–12:00. The locked Monday and Tuesday Math assignments appeared in both views. |
 
 The large cases ran **in memory in Apps Script**. Six generated weeks with 96, 324, 648, 720, 780 and 768 sessions passed a second conflict check. An overloaded teacher and an empty intersection of available slots produced capacity and infeasibility errors respectively. These checks cover computation only. Large worksheet writes, quota behavior and simultaneous human edits remain unmeasured.
 
