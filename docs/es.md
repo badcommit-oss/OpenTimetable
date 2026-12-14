@@ -28,4 +28,6 @@ Evita ediciones simultáneas. Si los datos cambian tras la vista previa, vuelve 
 
 ## Probar sin cuenta de Google
 
+[Abre la demo interactiva](https://badcommit-oss.github.io/OpenTimetable/#es).
+
 Desde la raíz del proyecto con Node.js 20 o posterior, ejecuta `node tools/demo.cjs > demo.html` y abre el archivo en el navegador. Elige **ES**, prueba **Reparar → Aplicar cambios → Crear vista de clases y docentes**. **Reiniciar** recupera los datos ficticios. La demo simula la hoja y no guarda datos. Ejecuta `npm test` para las pruebas locales. Consulta [qué se comprobó en Google Sheets](verification.md) y el [README](../README.md).

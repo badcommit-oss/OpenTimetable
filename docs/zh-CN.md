@@ -33,4 +33,6 @@
 
 ## 不登录 Google 先试用
 
+[打开中文在线演示](https://badcommit-oss.github.io/OpenTimetable/#zh)。
+
 安装 Node.js 20 或更高版本后，在项目根目录执行 `node tools/demo.cjs > demo.html`，用浏览器打开生成的文件。选择「中文」，试用「建议修复 → 确认应用 → 新建班级和教师课表」。点「重置示例」可重新排课。演示模拟表格读写，刷新后不保存数据。可用 `npm test` 运行本地测试。详见[实测范围和限制](verification.md)及 [README](../README.md)。

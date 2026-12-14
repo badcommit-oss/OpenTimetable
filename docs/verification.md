@@ -1,4 +1,4 @@
-# Verification for the 0.1.0 candidate
+# Verification for v0.1.0
 
 Checks performed on 13–14 December 2026 used fictional data throughout.
 

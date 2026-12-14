@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.1.0 — Unreleased
+## 0.1.0 — 2026-12-14
 
-First release candidate of the independent Google Sheets implementation.
+First release of the independent Google Sheets implementation. Try the [live demo](https://badcommit-oss.github.io/OpenTimetable/).
 
 - Define teaching periods, breaks, class and teacher availability, weekly demand and locked rows.
 - Detect conflicts and review suggested repairs or a fresh timetable before applying changes.

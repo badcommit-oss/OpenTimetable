@@ -2,7 +2,7 @@
 
 Plan a school week in Google Sheets. Find teacher and class conflicts, review suggested slot changes before applying them, and see class and teacher schedules side by side. The planner respects breaks, locked lessons, availability and weekly lesson counts.
 
-- **Try the fictional week.** [Open the demo instructions](#try-the-interactive-demo) to check five issues, apply a repair and build a timetable in your browser.
+- **Try the fictional week.** [Open the interactive demo](https://badcommit-oss.github.io/OpenTimetable/#en) to check five issues, apply a repair and build a timetable in your browser.
 - **Install in Google Sheets.** [Set up a blank sheet](#first-run-in-google-sheets) with the four included Apps Script files. No API key or web deployment is needed.
 
 [Guía en español](docs/es.md) · [简体中文指南](docs/zh-CN.md) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
@@ -54,7 +54,7 @@ A deterministic greedy pass spreads sessions across days and favors lightly load
 
 ## Try the interactive demo
 
-Use Node.js 20 or newer. From the repository root, build the standalone page.
+Open the [live demo](https://badcommit-oss.github.io/OpenTimetable/) in your browser. To build the offline page locally, use Node.js 20 or newer and run this command from the repository root.
 
 ```sh
 node tools/demo.cjs > demo.html
