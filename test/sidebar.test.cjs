@@ -49,8 +49,20 @@ function client(language = 'zh-CN') {
   vm.runInNewContext(html.match(/<script>([\s\S]+?)<\/script>/)[1], {
     document, navigator: { language }, google: { script: { run } }
   });
-  return { el: elements, lessons: tabs.get('OT_Lessons'), writes, tabs };
+  return { ctx, el: elements, lessons: tabs.get('OT_Lessons'), writes, tabs };
 }
+
+test('sidebar directs denied requests to the native menu and clears the old preview', () => {
+  const { ctx, el, writes } = client();
+  el.repair.onclick();
+  assert.equal(el.confirm.hidden, false);
+  ctx.previewTimetable = () => { throw new Error('PERMISSION_DENIED'); };
+  el.check.onclick();
+  assert.match(el.status.textContent, /OpenTimetable 菜单/);
+  assert.ok(el.confirm.hidden);
+  assert.equal(el.repair.disabled, false);
+  assert.equal(writes.length, 0);
+});
 
 test('sidebar supports preview, discard, language changes, apply and snapshot via simulated RPC', () => {
   const { el, writes, tabs } = client();
