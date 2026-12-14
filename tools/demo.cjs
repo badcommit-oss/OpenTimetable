@@ -13,6 +13,13 @@ function demo() {
   const palette = ['#d3eee3', '#d3eee3', '#fce3cc', '#dee6ff', '#dee6ff', '#fce3cc'];
   const doc = document;
   const get = id => doc.getElementById(id);
+  const word = (en, es, zh) => [en, es, zh][get('lang').selectedIndex];
+  const labels = {
+    courses: ['Lessons', 'Clases', '课程'],
+    periods: ['Slots', 'Franjas', '时段'],
+    blocks: ['Unavailable', 'Bloqueos', '不可用'],
+    view: ['View', 'Vista', '课表']
+  };
   const views = {};
   let selected = 'courses';
   let saved = null;
@@ -23,19 +30,32 @@ function demo() {
     selected = name;
     const table = get('sheet');
     table.replaceChildren();
+    get('tag').textContent = word('Interactive demo · Synthetic week', 'Demo interactiva · Semana ficticia', '交互演示 · 虚构示例');
+    get('reset').textContent = word('Reset', 'Reiniciar', '重置示例');
+    get('guide').textContent = word(
+      'Try Repair, review the four rows, then apply. Create a class + teacher view to see both schedules.',
+      'Pulsa Reparar, revisa las cuatro filas y aplica los cambios. Crea una vista para comparar las clases y los docentes.',
+      '选择「建议修复」，核对四行时段并确认应用，再点「新建班级和教师课表」。');
+    get('local').textContent = word('Simulated Sheets interface. Changes stay in this tab and disappear on reload.',
+      'Simulación de Google Sheets. Los cambios se pierden al recargar la página.',
+      '模拟 Google Sheets 操作。数据仅保留在当前页面，刷新即重置。');
+    table.setAttribute('aria-label', word('Sample timetable', 'Horario de ejemplo', '示例工作表'));
     for (const button of doc.querySelectorAll('[data-tab]')) {
       button.setAttribute('aria-pressed', button.dataset.tab === name);
+      const key = button.dataset.tab;
+      button.textContent = labels[key] ? word(...labels[key]) : word(...labels.view) + ' ' + key.split('_').pop();
     }
     const grid = views[name]?.grid || [OT_TABLES[name][1], ...data[name]];
     const report = Planner.preview(data, 'check');
     const invalid = new Set(report.issues.flatMap(issue => [issue.row, issue.other]));
-    get('health').textContent = report.issueCount ? report.issueCount + ' 项待修复' : '✓ 无冲突';
+    get('health').textContent = report.issueCount ? report.issueCount + word(' issues',' incidencias',' 项待修复') :
+      '✓ ' + word('No conflicts','Sin conflictos','无冲突');
     get('health').className = report.issueCount ? 'attention' : '';
     get('description').textContent = ({
-      courses: '课程清单 · 6 门课，每周 12 课次。X 表示该行已锁定。',
-      periods: '可用时段 · 灰色行是课间，排课时自动跳过。',
-      blocks: '不可用时段 · 教师和班级可以分别设置。'
-    })[name] || '已保存的课表快照 · 左侧为班级，右侧为教师。';
+      courses: word('6 courses · 12 sessions · X locks a row', '6 clases · 12 sesiones · X fija una fila', '6 门课 · 每周 12 课次 · X 表示锁定'),
+      periods: word('Shaded breaks are reserved.', 'Los recreos en gris quedan reservados.', '灰色行是课间，排课时自动跳过。'),
+      blocks: word('Unavailable slots by teacher or class', 'Franjas no disponibles por docente o clase', '教师和班级的不可用时段')
+    })[name] || word('Classes on the left · Teachers on the right', 'Clases a la izquierda · Docentes a la derecha', '左侧为班级，右侧为教师。');
     grid.forEach((row, i) => {
       const tr = table.insertRow();
       const index = tr.insertCell();
@@ -52,19 +72,26 @@ function demo() {
     });
   }
 
-  function tab(name, caption) {
+  function tab(name) {
     const button = doc.createElement('button');
     button.dataset.tab = name;
-    button.textContent = caption;
     button.onclick = () => draw(name);
     get('tabs').appendChild(button);
   }
 
-  tab('courses', '课程');
-  tab('periods', '时段');
-  tab('blocks', '不可用');
+  ['courses', 'periods', 'blocks'].forEach(tab);
+  get('lang').addEventListener('change', () => draw(selected));
   draw(selected);
-  get('reset').onclick = () => location.reload();
+  get('reset').onclick = () => {
+    Object.assign(data, demoData_());
+    for (const button of doc.querySelectorAll('[data-tab^="OT_View_"]')) button.remove();
+    for (const name of Object.keys(views)) delete views[name];
+    number = 0;
+    revision++;
+    saved = null;
+    get('cancel').click();
+    draw('courses');
+  };
   const api = {
     previewTimetable(mode) {
       draw('courses');
@@ -73,7 +100,7 @@ function demo() {
       return saved;
     },
     applyTimetable(mode, token) {
-      if (!saved || mode !== saved.mode || token !== String(revision)) throw new Error('请重新预览');
+      if (!saved || mode !== saved.mode || token !== String(revision)) throw new Error(word('Preview again','Revisa de nuevo','请重新预览'));
       for (const change of saved.changes) data.courses[change.row - 2][4] = change.after;
       revision++;
       draw('courses');
@@ -83,7 +110,7 @@ function demo() {
       const view = matrix_(Planner.parse(data), palette.map(c => [c]));
       const name = 'OT_View_' + (++number);
       views[name] = view;
-      tab(name, '课表 ' + number);
+      tab(name);
       draw(name);
       return name;
     }
@@ -98,10 +125,10 @@ function demo() {
 }
 
 const page = head.replace('</head>', `
-  <title>OpenTimetable · 离线演示</title>
+  <title>OpenTimetable for Google Sheets · Demo</title>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <style>
-    body { margin:auto; max-width:1420px; padding:4vw; background:#eef4f1 }
+    body { margin:auto; max-width:1420px; padding:3vw; background:#eef4f1 }
     .mast { display:flex; gap:16px; justify-content:space-between; align-items:center; margin-bottom:22px }
     .mast strong { font-size:clamp(22px,3vw,34px); letter-spacing:-1.3px }
     .mast small { display:block; font-size:13px; font-weight:500; color:#486860; letter-spacing:0 }
@@ -119,12 +146,14 @@ const page = head.replace('</head>', `
     nav { padding:14px; display:flex; flex-wrap:wrap; gap:6px }
     nav button[aria-pressed=true] { background:#086355; border-color:#086355; color:white }
     .attention, #health.attention { background:#fff3e3; color:#873c10 }
-    .guide { margin:16px 3px; line-height:1.9 }
+    .guide { margin:16px 3px 4px; line-height:1.6; font-weight:600 }
+    #local { font-size:13px; margin:4px 3px }
+    aside { overflow:visible }
     @media(max-width:850px){ main { grid-template-columns:minmax(0,1fr) } }
   </style>
 </head>`) + `
 <body>
-  <div class="mast"><strong>OpenTimetable<small>离线演示 · 虚构数据 · 刷新即重置</small></strong><button id="reset">重置示例</button></div>
+  <div class="mast"><strong>OpenTimetable<small id="tag"></small></strong><button id="reset"></button></div>
   <main>
     <div>
       <article>
@@ -132,18 +161,19 @@ const page = head.replace('</head>', `
         <div class="scroll"><table id="sheet" aria-label="示例工作表"></table></div>
         <nav id="tabs"></nav>
       </article>
-      <p class="guide">试一试　选择「建议修复」，核对时段后确认应用，再点「新建班级和教师课表」。<br>
-      这里模拟 Google Sheets 的读写。只能操作示例，数据保留在当前页面内。</p>
+      <p class="guide" id="guide"></p>
+      <p id="local"></p>
     </div>
     <aside>${panel}</aside>
   </main>
   <script>
     ${read('Engine.gs')}
     ${read('Sheets.gs')}
-    const google = (${demo.toString()})();
     ${client}
-    el('lang').value = 'zh';
+    const locale = location.hash.slice(1);
+    if (['en', 'es', 'zh'].includes(locale)) el('lang').value = locale;
     translate();
+    const google = (${demo.toString()})();
   </script>
 </body></html>\n`;
 
