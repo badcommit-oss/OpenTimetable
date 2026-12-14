@@ -1,12 +1,13 @@
 # OpenTimetable for Google Sheets
 
-Plan weekly classes in Google Sheets. Check teacher and class conflicts, preview a repair or generate a new schedule, then save an aligned class and teacher view. The sidebar supports English, Spanish and Chinese.
+Plan a school week in Google Sheets. Find teacher and class conflicts, review suggested slot changes before applying them, and see class and teacher schedules side by side. The planner respects breaks, locked lessons, availability and weekly lesson counts.
 
-[简体中文](docs/zh-CN.md) · [Español](docs/es.md) · [Try the offline demo](#run-locally) · [Changes](CHANGELOG.md)
+- **Try the fictional week.** [Open the demo instructions](#try-the-interactive-demo) to check five issues, apply a repair and build a timetable in your browser.
+- **Install in Google Sheets.** [Set up a blank sheet](#first-run-in-google-sheets) with the four included Apps Script files. No API key or web deployment is needed.
 
-[Independent implementation](PROVENANCE.md) · [MIT License](LICENSE) · Synthetic examples only.
+[Guía en español](docs/es.md) · [简体中文指南](docs/zh-CN.md) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
 
-![A corrected week in Google Sheets. Classes A and B share the same break rows as teachers T01 to T03.](docs/timetable.jpg)
+![Fictional timetable in Google Sheets with class and teacher columns, subject colors and shaded breaks.](docs/timetable.jpg)
 
 In the example, two classes need the same teacher on Monday morning. Repair moves one class while keeping the locked lesson in place. [See the four proposed changes in Google Sheets](docs/repair.jpg).
 
@@ -51,15 +52,16 @@ A deterministic greedy pass spreads sessions across days and favors lightly load
 - **Too few slots** indicates excess demand for one resource. **No solution** indicates an exhausted search. **Search limit** is inconclusive. Add periods, reduce constraints or fix some valid rows to simplify the problem. No partial plan is saved.
 - One class and one teacher per lesson. Rooms, co-teaching, student enrollment and multi-period events are outside this model. There is no automatic import from legacy layouts.
 
-## Run locally
+## Try the interactive demo
 
-Node.js 20+ and no dependencies. Run from the repository root.
+Use Node.js 20 or newer. From the repository root, build the standalone page.
 
 ```sh
-npm test
 node tools/demo.cjs > demo.html
 ```
 
-Open the generated file in a browser. Choose EN, ES or 中文. Try **Repair → Apply changes (4) → Create class + teacher view**. Select **Reset** to try **Generate** from the original week. The demo uses the production sidebar, engine and view builder with a simulated spreadsheet. Its sample inputs are fixed. Changes disappear on reload. No Google connection or persistent storage is used.
+Open `demo.html` in a browser and choose EN, ES or 中文. Select **Check conflicts → Repair → Apply changes (4) → Create class + teacher view**. Use **Reset** to try **Generate** from the original week. The demo uses the same planner as the spreadsheet, with a fixed fictional example. Changes stay in your browser tab until you reload or reset.
 
-See the [verification record](docs/verification.md) for the automated cases, real Google Sheets checks and remaining limitations. [Contributions](CONTRIBUTING.md) and [private security reports](SECURITY.md) are welcome. Use fictional examples in all reports.
+## Testing and contributing
+
+Run `npm test` from the repository root. See the [verification record](docs/verification.md) for the automated cases, real Google Sheets checks and remaining limitations. The [source history](PROVENANCE.md) explains how the independent implementation relates to the earlier prototype. Follow the [contribution guide](CONTRIBUTING.md) or [security policy](SECURITY.md) when reporting a problem. Use fictional examples in reports.
